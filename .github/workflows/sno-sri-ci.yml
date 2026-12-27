@@ -26,9 +26,12 @@ jobs:
         run: |
           mkdir -p artifacts
           python -m engine.resilience_simulator > artifacts/sri_benchmark.json
-      - name: Upload benchmark artifact
+      - name: Run Phase B failure and counterfactual experiments
+        run: |
+          python -c "import json; from engine.failure_injection import run_failure_experiments; print(json.dumps(run_failure_experiments(), indent=2))" > artifacts/phase_b_failure_experiments.json
+      - name: Upload research artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sno-sri-synthetic-benchmark
-          path: artifacts/sri_benchmark.json
+          name: sno-sri-phase-a-and-b-results
+          path: artifacts/*.json
           if-no-files-found: error
