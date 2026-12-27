@@ -29,7 +29,10 @@ jobs:
       - name: Run Phase B failure and counterfactual experiments
         run: |
           python -c "import json; from engine.failure_injection import run_failure_experiments; print(json.dumps(run_failure_experiments(), indent=2))" > artifacts/phase_b_failure_experiments.json
-      - name: Run Phase B.1 repeated paired trials\n        run: |\n          python -c "from engine.phase_b1_analysis import write_phase_b1_report; write_phase_b1_report(trials=100, seed=20261227)"\n      - name: Upload research artifacts
+      - name: Run Phase B.1 repeated paired trials
+        run: |
+          python -c "from engine.phase_b1_analysis import write_phase_b1_report; write_phase_b1_report(trials=100, seed=20261227)"
+      - name: Upload research artifacts
         uses: actions/upload-artifact@v4
         with:
           name: sno-sri-phase-a-b-and-b1-results
