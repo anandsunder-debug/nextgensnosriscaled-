@@ -1,0 +1,33 @@
+prometheus:
+  enabled: true
+  prometheus:
+    prometheusSpec:
+      retention: 15d
+      resources:
+        requests: { cpu: 2, memory: 8Gi }
+        limits: { cpu: 4, memory: 12Gi }
+      storageSpec:
+        volumeClaimTemplate:
+          spec:
+            accessModes: ["ReadWriteOnce"]
+            storageClassName: gp3
+            resources:
+              requests: { storage: 300Gi }
+  grafana:
+    enabled: true
+    resources:
+      requests: { cpu: 250m, memory: 512Mi }
+      limits: { cpu: "1", memory: 2Gi }
+    persistence:
+      enabled: true
+      size: 10Gi
+
+fluentbit:
+  enabled: true
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+# Configure an OTel Collector via an approved chart/operator for your environment.
+otelCollector:
+  enabled: false
