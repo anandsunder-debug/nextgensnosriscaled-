@@ -1,31 +1,32 @@
-"""Transparent experimental SRI feature and ranking layer.
-
-This is a research prototype, not a validated resilience standard or a
-production remediation policy. The baseline and experimental score are
-reported separately so one cannot silently replace the other.
-"""
 from __future__ import annotations
-
 import networkx as nx
 import numpy as np
-
 from .effective_resistance import edge_effective_resistances
 
+TIE_RTOL, TIE_ATOL = 1e-9, 1e-12
+
+def _normalize_with_ties(values):
+    values = np.asarray(values, dtype=float)
+    if not values.size:
+        return values
+    low, high = float(values.min()), float(values.max())
+    tol = max(TIE_ATOL, TIE_RTOL * max(abs(low), abs(high), 1.0))
+    if high - low <= tol:
+        return np.full(values.shape, 0.5, dtype=float)
+    out = (values - low) / (high - low)
+    out[np.abs(values - low) <= tol] = 0.0
+    out[np.abs(values - high) <= tol] = 1.0
+    return out
 
 def rank_edges(graph: nx.Graph) -> list[dict[str, object]]:
     resistance = edge_effective_resistances(graph)
     degrees = dict(graph.degree())
-    rows = []
-    for (u, v), value in resistance.items():
-        # Explicitly experimental heuristic: combine normalized resistance
-        # with endpoint degree. It is not a trained model or calibrated score.
-        rows.append({"u": u, "v": v, "effective_resistance": value,
-                     "endpoint_degree_sum": int(degrees[u] + degrees[v])})
-    r_values = np.array([row["effective_resistance"] for row in rows], dtype=float)
-    d_values = np.array([row["endpoint_degree_sum"] for row in rows], dtype=float)
-    r_norm = (r_values - r_values.min()) / (np.ptp(r_values) or 1.0)
-    d_norm = (d_values - d_values.min()) / (np.ptp(d_values) or 1.0)
-    for row, r_score, d_score in zip(rows, r_norm, d_norm):
-        row["er_baseline_score"] = float(r_score)
-        row["experimental_sri_score"] = float(0.5 * r_score + 0.5 * d_score)
-    return sorted(rows, key=lambda row: (-float(row["er_baseline_score"]), str(row["u"]), str(row["v"])))
+    rows = [{"u": u, "v": v, "effective_resistance": value,
+             "endpoint_degree_sum": int(degrees[u] + degrees[v])}
+            for (u, v), value in resistance.items()]
+    r = _normalize_with_ties(np.array([x["effective_resistance"] for x in rows]))
+    d = _normalize_with_ties(np.array([x["endpoint_degree_sum"] for x in rows]))
+    for row, rs, ds in zip(rows, r, d):
+        row["er_baseline_score"] = float(rs)
+        row["experimental_sri_score"] = float(0.5 * rs + 0.5 * ds)
+    return sorted(rows, key=lambda x: (-float(x["er_baseline_score"]), str(x["u"]), str(x["v"])))
