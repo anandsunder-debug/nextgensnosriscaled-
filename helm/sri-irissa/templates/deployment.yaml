@@ -1,0 +1,34 @@
+{{- if .Values.irissa.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: irissa-api
+spec:
+  replicas: {{ .Values.irissa.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: irissa-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: irissa-api
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: irissa-api
+          image: "{{ .Values.irissa.image.repository }}:{{ .Values.irissa.image.tag }}"
+          ports:
+            - name: http
+              containerPort: {{ .Values.irissa.service.port }}
+          resources:
+{{ toYaml .Values.irissa.resources | indent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+{{- end }}
