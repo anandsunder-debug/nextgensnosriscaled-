@@ -1,0 +1,20 @@
+sri:
+  enabled: false
+  image:
+    repository: REPLACE_WITH_APPROVED_SRI_IMAGE
+    tag: REPLACE_WITH_IMMUTABLE_TAG
+irissa:
+  enabled: false
+  image:
+    repository: REPLACE_WITH_APPROVED_IRISSA_IMAGE
+    tag: REPLACE_WITH_IMMUTABLE_TAG
+  replicas: 2
+  service:
+    port: 8080
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { cpu: "1", memory: 2Gi }
+approval:
+  required: true
+  dryRun: true
+# No production remediation executor or credentials are configured.
