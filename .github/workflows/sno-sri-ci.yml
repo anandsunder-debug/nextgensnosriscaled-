@@ -1,0 +1,30 @@
+name: SNO-SRI free research pipeline
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run tests
+        run: pytest
+      - name: Run deterministic synthetic benchmark
+        run: python -m engine.resilience_simulator > artifacts/sri_benchmark.json
+      - name: Upload benchmark artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sno-sri-synthetic-benchmark
+          path: artifacts/sri_benchmark.json
+          if-no-files-found: error
