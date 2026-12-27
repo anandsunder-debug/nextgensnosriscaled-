@@ -32,6 +32,30 @@ jobs:
       - name: Run Phase B.1 repeated paired trials
         run: |
           python -c "from engine.phase_b1_analysis import write_phase_b1_report; write_phase_b1_report(trials=100, seed=20261227)"
+      - name: Start live microservices test bed
+        run: docker compose -f testbed/docker-compose.yml up -d
+      - name: Exercise live service path
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail http://127.0.0.1:8080/
+          for i in $(seq 1 20); do curl --silent http://127.0.0.1:8080/ >/dev/null; done
+      - name: Inject and recover controlled service fault
+        run: |
+          docker compose -f testbed/docker-compose.yml exec -T gateway python -c "from urllib.request import urlopen; print(urlopen('http://inventory:8000/__test__/fault/on').read().decode())"
+          if curl --fail --silent http://127.0.0.1:8080/; then
+            echo "Expected gateway request to fail while inventory fault is active"
+            exit 1
+          fi
+          docker compose -f testbed/docker-compose.yml exec -T gateway python -c "from urllib.request import urlopen; print(urlopen('http://inventory:8000/__test__/fault/off').read().decode())"
+          curl --fail http://127.0.0.1:8080/
+      - name: Collect live service telemetry for SNO-SRI
+        run: python testbed/collect_live.py --output artifacts/live_service_snapshot.json
+      - name: Stop live microservices test bed
+        if: always()
+        run: docker compose -f testbed/docker-compose.yml down -v
       - name: Upload research artifacts
         uses: actions/upload-artifact@v4
         with:

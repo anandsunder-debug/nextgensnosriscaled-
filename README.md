@@ -15,7 +15,7 @@ The current evidence is synthetic. Prior experiments found that direct max-effec
 ## Run in GitHub
 Every push to `main`, pull request and manual workflow dispatch runs pytest and creates a downloadable JSON benchmark artifact. Find it under **Actions → SNO-SRI free research pipeline → Artifacts**.
 
-## Optional local execution
+## Phase C: live microservices test bed\n\nA Docker Compose integration harness with gateway, catalog and inventory HTTP services, Prometheus scraping, controlled fault injection and a live SNO–SRI telemetry collector is available in [`testbed/`](testbed/README.md). It runs in CI on the Phase C pull request and publishes a live telemetry snapshot as an artifact. This is an isolated demo, not production validation.\n\n## Optional local execution
 ```bash
 python -m pip install -r requirements.txt
 pytest
