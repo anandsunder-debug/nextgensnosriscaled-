@@ -1,0 +1,6 @@
+apiVersion: v2
+name: sri-irissa
+description: Experimental SNO-SRI and IRISSA decision-support services
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
