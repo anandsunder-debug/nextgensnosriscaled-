@@ -1,0 +1,9 @@
+aws_region          = "ap-south-2"
+environment         = "pilot"
+cluster_name        = "nextgen-sno-sri-pilot"
+kubernetes_version  = "1.31"
+archive_bucket_name = "replace-with-globally-unique-bucket-name"
+desired_nodes       = 3
+min_nodes           = 3
+max_nodes           = 6
+single_nat_gateway  = true
