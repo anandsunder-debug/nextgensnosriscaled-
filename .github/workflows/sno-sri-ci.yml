@@ -21,7 +21,9 @@ jobs:
       - name: Run tests
         run: pytest
       - name: Run deterministic synthetic benchmark
-        run: python -m engine.resilience_simulator > artifacts/sri_benchmark.json
+        run: |
+          mkdir -p artifacts
+          python -m engine.resilience_simulator > artifacts/sri_benchmark.json
       - name: Upload benchmark artifact
         uses: actions/upload-artifact@v4
         with:
