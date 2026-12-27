@@ -21,7 +21,7 @@ module "vpc" {
   enable_dns_support     = true
   enable_s3_endpoint     = true
 
-  public_subnet_tags = { "kubernetes.io/role/elb" = "1" }
+  public_subnet_tags  = { "kubernetes.io/role/elb" = "1" }
   private_subnet_tags = { "kubernetes.io/role/internal-elb" = "1" }
 }
 
@@ -49,7 +49,7 @@ module "eks" {
       desired_size   = var.desired_nodes
       capacity_type  = "ON_DEMAND"
       disk_size      = 80
-      labels = { workload = "platform" }
+      labels         = { workload = "platform" }
     }
   }
 }
