@@ -79,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
                 for dep in calls:
                     lines += [f'demo_dependency_calls_total{{service="{NAME}",dependency="{dep}"}} {calls[dep]}',
                               f'demo_dependency_errors_total{{service="{NAME}",dependency="{dep}"}} {dep_errors[dep]}']
-                return self.respond(200, ("\\n".join(lines) + "\\n").encode(), "text/plain; version=0.0.4")
+                return self.respond(200, ("\n".join(lines) + "\n").encode(), "text/plain; version=0.0.4")
             elif path == "/__test__/fault/on":
                 if NAME not in ("catalog", "inventory"):
                     status, result = 400, {"error": "fault toggle only enabled on leaf services"}
