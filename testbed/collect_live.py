@@ -22,8 +22,11 @@ def scrape(url: str) -> dict:
     return values
 
 def collect() -> dict:
+    # The current SRI ranking implementation expects integer node IDs.
+    # Preserve readable service names in the output while mapping internally.
+    node_ids = {name: index for index, name in enumerate(TARGETS)}
     graph = nx.Graph()
-    graph.add_edges_from(EDGES)
+    graph.add_edges_from((node_ids[u], node_ids[v]) for u, v in EDGES)
     services = {}
     for name, url in TARGETS.items():
         try:
@@ -37,10 +40,10 @@ def collect() -> dict:
             services[name] = {"reachable": False, "error": str(exc)}
     ranked = rank_edges(graph)
     return {"timestamp_unix": time.time(), "testbed": "sno-sri-live-demo",
-            "topology": {"nodes": list(graph.nodes), "edges": [list(e) for e in graph.edges]},
+            "topology": {"nodes": list(TARGETS), "edges": [list(e) for e in EDGES]},
             "structural": {"node_count": graph.number_of_nodes(),
                 "edge_count": graph.number_of_edges(),
-                "connected": nx.is_connected(graph), "edge_ranking": ranked},
+                "connected": nx.is_connected(graph), "edge_ranking": [{**row, "u": list(TARGETS)[row["u"]], "v": list(TARGETS)[row["v"]]} for row in ranked]},
             "services": services,
             "evidence_boundary": "Local demo-service telemetry; not production validation."}
 
