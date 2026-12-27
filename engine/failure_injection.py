@@ -45,7 +45,7 @@ def run_failure_experiments(seed: int=7, n: int=16) -> dict:
         graph=build_graph(family,seed=seed,n=n)
         edges=sorted((tuple(sorted((u,v))) for u,v in graph.edges),key=lambda x:(str(x[0]),str(x[1])))
         if not edges: continue
-        ranked=rank_edges(graph); target=tuple(ranked[0]["edge"]); random_edge=edges[rng.randrange(len(edges))]
+        ranked=rank_edges(graph); target=tuple(sorted((ranked[0]["u"],ranked[0]["v"]))); random_edge=edges[rng.randrange(len(edges))]
         target_result=inject_edge_failure(graph,target); random_result=inject_edge_failure(graph,random_edge)
         node=sorted(graph.nodes,key=str)[0]; node_result=inject_node_failure(graph,node)
         damaged=graph.copy(); damaged.remove_edge(*target); counterfactual=restore_failed_edge(damaged,target)
