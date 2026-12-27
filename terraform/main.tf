@@ -19,13 +19,6 @@ module "vpc" {
   one_nat_gateway_per_az = !var.single_nat_gateway
   enable_dns_hostnames   = true
   enable_dns_support     = true
-  endpoints = {
-    s3 = {
-      service      = "s3"
-      service_type = "Gateway"
-      tags         = { Name = "s3-gateway-endpoint" }
-    }
-  }
 
   public_subnet_tags  = { "kubernetes.io/role/elb" = "1" }
   private_subnet_tags = { "kubernetes.io/role/internal-elb" = "1" }
@@ -57,5 +50,16 @@ module "eks" {
       disk_size      = 80
       labels         = { workload = "platform" }
     }
+  }
+}
+
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = module.vpc.vpc_id
+  service_name      = "com.amazonaws.${var.aws_region}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = module.vpc.private_route_table_ids
+
+  tags = {
+    Name = "${var.cluster_name}-s3-gateway"
   }
 }
