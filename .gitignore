@@ -1,0 +1,21 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform/terraform.tfvars
+crash.log
+
+# Credentials and local config
+kubeconfig
+*.kubeconfig
+*.pem
+*.key
+.env
+.env.*
+
+# Editors and Python
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
