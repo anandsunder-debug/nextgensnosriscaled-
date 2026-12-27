@@ -12,14 +12,14 @@ import numpy as np
 from .effective_resistance import edge_effective_resistances
 
 
-def rank_edges(graph: nx.Graph) -> list[dict[str, float | int | str]]:
+def rank_edges(graph: nx.Graph) -> list[dict[str, object]]:
     resistance = edge_effective_resistances(graph)
     degrees = dict(graph.degree())
     rows = []
     for (u, v), value in resistance.items():
         # Explicitly experimental heuristic: combine normalized resistance
         # with endpoint degree. It is not a trained model or calibrated score.
-        rows.append({"u": int(u), "v": int(v), "effective_resistance": value,
+        rows.append({"u": u, "v": v, "effective_resistance": value,
                      "endpoint_degree_sum": int(degrees[u] + degrees[v])})
     r_values = np.array([row["effective_resistance"] for row in rows], dtype=float)
     d_values = np.array([row["endpoint_degree_sum"] for row in rows], dtype=float)
@@ -28,4 +28,4 @@ def rank_edges(graph: nx.Graph) -> list[dict[str, float | int | str]]:
     for row, r_score, d_score in zip(rows, r_norm, d_norm):
         row["er_baseline_score"] = float(r_score)
         row["experimental_sri_score"] = float(0.5 * r_score + 0.5 * d_score)
-    return sorted(rows, key=lambda row: (-float(row["er_baseline_score"]), int(row["u"]), int(row["v"])))
+    return sorted(rows, key=lambda row: (-float(row["er_baseline_score"]), str(row["u"]), str(row["v"])))
