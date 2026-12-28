@@ -1,25 +1,40 @@
-# Phase C.2 — dynamic structural observation and comparative ranking
+# Phase C.2.1 — telemetry-window validation and data-sufficiency gate
 
 ## Objective
-Replace the Phase C.1 statically declared dependency graph with a graph reconstructed from observed service-to-service dependency-call counters exposed to Prometheus.
 
-## Implementation
-- Reads `demo_dependency_calls_total` through the Prometheus HTTP API.
-- Retains the observed directed graph and its cumulative call counts.
-- Creates a weighted undirected projection by summing counts for opposite-direction calls. This projection is used only because the current effective-resistance and experimental SRI implementation requires an undirected graph.
-- Compares edge-level scores from the experimental SRI, effective-resistance baseline, endpoint-degree baseline, and edge-betweenness baseline.
-- Emits a JSON artifact with graph provenance, observations, scores, connectivity state, and explicit evidence boundaries.
+Resolve the Phase C.2 result in which the corrected collector found no positive dependency observations. The revision makes telemetry freshness and observation-window semantics explicit, generates a fresh dependency workload before collection, and prevents a data-insufficient run from being treated as a successful ranking experiment.
 
-## Interpretation
-The Prometheus samples are cumulative counters at collection time, not interval rates. Scores are descriptive structural priorities, not validated failure predictions. The current SRI score remains the existing experimental blend of normalized effective resistance and endpoint degree; it is not an independently validated new metric.
+## Changes
 
-## Limitations
-- Only dependencies instrumented by the demo service are observable.
-- The directed-to-undirected projection loses directionality and aggregates opposite directions.
-- Cumulative counts depend on process lifetime and scrape timing; they are not normalized traffic rates.
-- Effective resistance requires a connected undirected graph. Disconnected projections are reported without ranking rather than silently repaired.
-- This phase does not yet inject blind multi-service failures or calculate prediction accuracy, precision/recall, false-positive rates, confidence intervals, or causal superiority.
-- Results are from an isolated local CI testbed, not production systems.
+- The collector now queries a defined trailing-window counter increase:
+  `sum by (service, dependency) (increase(demo_dependency_calls_total[1m]))`.
+- The JSON artifact records the exact PromQL query, observation window, number of raw series returned, directed edges, and observed call increases.
+- Non-finite values, zero/non-positive increases, missing labels, and self-dependencies are excluded.
+- The demo service explicitly declares HELP and TYPE metadata for dependency-call and dependency-error counters. Calls are counted when attempted, including failed calls.
+- CI generates a fresh gateway workload after the C.1 fault/recovery trials, waits for a new 5-second Prometheus scrape, then runs C.2.
+- CI invokes the collector with `--require-edges`. If no connected rankable graph is present, the job fails the data-sufficiency gate. Artifact upload runs even on failure so the diagnostic JSON is retained.
+- Unit tests cover query-window construction, invalid windows, filtering, directed topology, projection, and disconnected-graph handling.
 
-## Reproduction
-Run `python testbed/dynamic_topology.py --output artifacts/phase_c2_dynamic_topology.json` while the Compose testbed and Prometheus are running.
+## Measurement semantics
+
+Prometheus `increase(counter[1m])` estimates the increase over the trailing one-minute range, accounting for counter resets and scrape interpolation. It is a windowed count estimate, not a per-second rate. The five-second scrape interval and one-minute range are recorded as experiment configuration.
+
+## Expected test-bed topology
+
+A successful workload should yield positive directed edges:
+- gateway → catalog
+- gateway → inventory
+
+The two edges form a connected three-node undirected projection for the current ranking engine. These expected edges are test-fixture expectations, not claims about any external or production topology.
+
+## Acceptance criteria
+
+1. Unit tests pass.
+2. The CI workload produces positive dependency counter increases.
+3. The artifact reports at least two directed positive edges and a connected projection.
+4. The data-sufficiency gate passes only when the comparison status is `ranked`.
+5. The artifact preserves raw edge counts, the exact query and the evidence boundary.
+
+## Evidence limits
+
+A successful C.2.1 run validates telemetry instrumentation and descriptive ranking in the local Docker Compose harness only. It does not validate failure prediction, ranking accuracy, causal superiority, production performance, or autonomous remediation. Those require separate blind, seeded, held-out experiments.
