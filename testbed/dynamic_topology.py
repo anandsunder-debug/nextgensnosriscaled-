@@ -41,7 +41,9 @@ def discover_graph(series: list[dict]) -> tuple[nx.DiGraph, nx.Graph]:
             calls = float(sample["value"][1])
         except (KeyError, TypeError, ValueError, IndexError):
             continue
-        if calls < 0:
+        # Ignore unobserved zero counters and self-dependencies. The demo emits
+        # zero-valued label combinations for every configured dependency.
+        if calls <= 0 or source == target:
             continue
         directed.add_edge(source, target, calls=calls)
     projected = nx.Graph()
