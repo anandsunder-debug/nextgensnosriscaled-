@@ -26,3 +26,10 @@ def test_rca_has_paired_confidence_interval_and_trial_records():
     assert rca["trials"] == 5
     assert len(rca["raw_trials"]) == 5
     assert len(rca["paired_top1_accuracy_difference"]["ci95"]) == 2
+
+
+def test_expected_reciprocal_rank_is_bounded():
+    result = run_validation(trials=3, seed=99, bootstrap_iterations=200)
+    for trial in result["edge_impact_validation"]["raw_trials"]:
+        for metrics in trial["methods"].values():
+            assert 0.0 <= metrics["expected_reciprocal_rank"] <= 1.0
