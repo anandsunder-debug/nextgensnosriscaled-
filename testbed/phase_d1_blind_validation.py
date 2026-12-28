@@ -59,7 +59,7 @@ def _tie_aware_metrics(scores, impacts, k=3):
         slots = max(0, min(k - i, size))
         top_k_mass += slots * hits / size
         if hits:
-            expected_rr += (hits / size) * sum(1.0 / rank for rank in range(start, start + size))
+            expected_rr += (hits / size) * sum(1.0 / rank for rank in range(start, start + size)) / max(1, len(truth))
         start += size
         i = j
     # Spearman correlation uses midranks and therefore handles score/impact ties.
