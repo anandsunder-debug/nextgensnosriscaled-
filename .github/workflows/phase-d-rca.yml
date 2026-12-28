@@ -1,7 +1,7 @@
 name: Phase D metric root-cause validation
 on:
   push:
-    branches: [phase-d-metric-root-cause-analysis]
+    branches: [phase-d-metric-root-cause-analysis, phase-d1-blind-rca-and-sri-validation]
   pull_request:
     branches: [phase-c2-1-telemetry-window-validation]
   workflow_dispatch:
