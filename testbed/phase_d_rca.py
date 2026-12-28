@@ -44,6 +44,9 @@ def analyze(payload):
             if math.isfinite(number): grouped[service][metric].append(number)
     distances = _distances_to_symptom(dependencies, symptom); candidates = []
     for service, metrics in grouped.items():
+        # The symptom endpoint is the observed effect, not an upstream root-cause candidate.
+        if service == symptom:
+            continue
         details, scores = {}, []
         for metric, values in metrics.items():
             score, stats = _robust_anomaly(values, baseline_points)
