@@ -15,4 +15,4 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install --upgrade pip
       - run: pip install pytest numpy networkx
-      - run: pytest -q tests/test_phase_d_rca.py
+      - run: pytest -q tests/test_phase_d_rca.py tests/test_phase_d_prometheus.py
