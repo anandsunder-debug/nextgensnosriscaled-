@@ -1,4 +1,5 @@
-from testbed.phase_d2_e_experiments import run_programme, make_graph, _workload_profile, cascade_outcome
+import networkx as nx
+from testbed.phase_d2_e_experiments import run_programme, make_graph, _workload_profile, cascade_outcome, _global_efficiency_fixed_n
 
 def test_programme_is_reproducible_and_covers_all_tracks():
     a=run_programme(2,4321,100); b=run_programme(2,4321,100)
@@ -20,3 +21,11 @@ def test_cascade_is_deterministic_and_rounds_bounded():
     a=cascade_outcome(g,0,capacity,demand); b=cascade_outcome(g,0,capacity,demand)
     assert a==b and 1<=a["failed_nodes"]<=g.number_of_nodes()
     assert 1<=a["cascade_rounds"]<=g.number_of_nodes()
+
+
+def test_node_removal_efficiency_uses_fixed_original_denominator():
+    graph=nx.path_graph(5)
+    damaged=graph.copy(); damaged.remove_node(0)
+    before=_global_efficiency_fixed_n(graph,5)
+    after=_global_efficiency_fixed_n(damaged,5)
+    assert after < before
