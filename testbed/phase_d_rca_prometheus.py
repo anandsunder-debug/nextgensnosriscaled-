@@ -77,6 +77,6 @@ def main():
     result = analyze(payload); result["source"] = payload["source"]
     from pathlib import Path
     output = Path(args.output); output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2) + "\\n"); print(json.dumps(result, indent=2))
+    output.write_text(json.dumps(result, indent=2) + "\n"); print(json.dumps(result, indent=2))
 
 if __name__ == "__main__": main()
