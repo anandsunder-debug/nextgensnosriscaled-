@@ -1,7 +1,7 @@
 name: Phase D metric root-cause validation
 on:
   push:
-    branches: [phase-d-metric-root-cause-analysis, phase-d1-blind-rca-and-sri-validation, phase-d1-1-impact-ci-tie-aware]
+    branches: [phase-d-metric-root-cause-analysis, phase-d1-blind-rca-and-sri-validation, phase-d1-1-impact-ci-tie-aware, phase-d1-2-incremental-value]
   pull_request:
     branches: [phase-c2-1-telemetry-window-validation]
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
       - run: pytest -q tests/test_phase_d_rca.py tests/test_phase_d_prometheus.py tests/test_phase_d1_blind_validation.py
       - name: Run impact-grounded blind validation
         run: python -m testbed.phase_d1_blind_validation --trials 100 --seed 20261228 --bootstrap-iterations 4000 --output artifacts/phase_d1_1_validation.json
-      - uses: actions/upload-artifact@v4
+      - name: Run incremental-value validation\n        run: python -m testbed.phase_d1_2_incremental_value --trials-per-family 100 --seed 20261229 --bootstrap-iterations 4000 --output artifacts/phase_d1_2_incremental_value.json\n      - run: pytest -q tests/test_phase_d1_2_incremental_value.py\n      - uses: actions/upload-artifact@v4
         with:
           name: sno-sri-phase-d1-1-impact-ci-validation
-          path: artifacts/phase_d1_1_validation.json
+          path: |\n            artifacts/phase_d1_1_validation.json\n            artifacts/phase_d1_2_incremental_value.json
