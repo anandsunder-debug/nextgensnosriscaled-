@@ -67,12 +67,28 @@ def _tie_aware_metrics(scores, impacts, k=3):
     impact_values = [impacts[e] for e in impacts]
     rho = spearmanr(score_values, impact_values).statistic
     return {
-        "top1_impact_recall": top_k_mass if k == 1 else _tie_aware_metrics(scores, impacts, 1)["top1_impact_recall"],
-        "topk_impact_recall": top_k_mass / max(1, min(k, len(scores))),
+        "top1_impact_recall": _tie_aware_hits(scores, truth, 1) / max(1, len(truth)),
+        "topk_impact_recall": _tie_aware_hits(scores, truth, k) / max(1, len(truth)),
         "expected_reciprocal_rank": expected_rr,
         "spearman_score_vs_impact": float(rho) if rho == rho else 0.0,
         "top_impact_edge_count": len(truth),
     }
+
+
+
+def _tie_aware_hits(scores, truth, k):
+    ordered = sorted(scores.items(), key=lambda x: -x[1])
+    expected_hits = 0.0
+    i = 0
+    while i < len(ordered):
+        j = i + 1
+        while j < len(ordered) and abs(ordered[j][1] - ordered[i][1]) <= 1e-12:
+            j += 1
+        group = [edge for edge, _ in ordered[i:j]]
+        slots = max(0, min(k - i, len(group)))
+        expected_hits += slots * sum(edge in truth for edge in group) / len(group)
+        i = j
+    return expected_hits
 
 
 def _make_graph(family, seed, n=16):
