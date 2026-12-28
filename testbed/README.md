@@ -56,3 +56,8 @@ It reads live service metrics and evaluates the declared dependency graph with t
 - No production systems, cloud resources, credentials or paid APIs are used.
 - Initial topology is declared in this harness; dynamic service discovery and graph inference are future work.
 - Current SRI engine uses an undirected graph and dense small-graph mathematics. Directed, weighted and production-scale modelling remain future research.
+
+
+## Phase C.2
+
+Run `python testbed/dynamic_topology.py --output artifacts/phase_c2_dynamic_topology.json` while the Compose testbed and Prometheus are running. This reconstructs directed dependencies from observed Prometheus counters and compares descriptive edge rankings. See [Phase C.2 methodology](../docs/phase-c2.md).

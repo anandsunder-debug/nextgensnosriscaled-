@@ -50,6 +50,8 @@ jobs:
           curl --fail --silent 'http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22sno-sri-demo-services%22%7D'
       - name: Run Phase C.1 repeated fault/recovery experiment
         run: python testbed/phase_c1_fault_recovery.py --repetitions 10 --output artifacts/phase_c1_fault_recovery.json
+      - name: Run Phase C.2 dynamic topology discovery and comparative ranking
+        run: python testbed/dynamic_topology.py --output artifacts/phase_c2_dynamic_topology.json
       - name: Collect Prometheus-backed live telemetry
         run: python testbed/collect_live.py --output artifacts/live_service_snapshot.json
       - name: Stop live microservices test bed
@@ -58,6 +60,6 @@ jobs:
       - name: Upload research artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: sno-sri-phase-c1-results
+          name: sno-sri-phase-c2-results
           path: artifacts/*.json
           if-no-files-found: error
