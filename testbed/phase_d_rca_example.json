@@ -1,0 +1,268 @@
+{
+  "samples": [
+    {
+      "timestamp": 0,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 0,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 1,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 1,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 2,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 2,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 3,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 3,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 4,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 4,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 5,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 5,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 6,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 6,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 7,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 7,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 8,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 8,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 9,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 9,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 10,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 10,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 11,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 8,
+        "error_rate": 0.001
+      }
+    },
+    {
+      "timestamp": 11,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 18,
+        "error_rate": 0.002
+      }
+    },
+    {
+      "timestamp": 12,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 75,
+        "error_rate": 0.08
+      }
+    },
+    {
+      "timestamp": 12,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 50,
+        "error_rate": 0.04
+      }
+    },
+    {
+      "timestamp": 13,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 75,
+        "error_rate": 0.08
+      }
+    },
+    {
+      "timestamp": 13,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 50,
+        "error_rate": 0.04
+      }
+    },
+    {
+      "timestamp": 14,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 75,
+        "error_rate": 0.08
+      }
+    },
+    {
+      "timestamp": 14,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 50,
+        "error_rate": 0.04
+      }
+    },
+    {
+      "timestamp": 15,
+      "service": "database",
+      "metrics": {
+        "latency_ms": 75,
+        "error_rate": 0.08
+      }
+    },
+    {
+      "timestamp": 15,
+      "service": "checkout",
+      "metrics": {
+        "latency_ms": 50,
+        "error_rate": 0.04
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "service": "checkout",
+      "dependency": "database"
+    }
+  ],
+  "symptom_service": "checkout",
+  "baseline_points": 12
+}
