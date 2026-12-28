@@ -43,9 +43,17 @@ def _lambda2(g):
     vals=np.linalg.eigvalsh(nx.laplacian_matrix(g).toarray().astype(float))
     return max(0.0,float(vals[1]))
 
+def _global_efficiency_fixed_n(g,denominator_n):
+    """Efficiency with a fixed original-size denominator, so node loss is penalized."""
+    if denominator_n<2: return 0.0
+    total=0.0
+    for source,lengths in nx.all_pairs_shortest_path_length(g):
+        total += sum(1.0/distance for target,distance in lengths.items() if target!=source)
+    return float(total/(denominator_n*(denominator_n-1)))
+
 def _impact(before,after,original_n):
     largest=max((len(c) for c in nx.connected_components(after)),default=0)
-    return {"global_efficiency_loss":float(nx.global_efficiency(before)-nx.global_efficiency(after)),
+    return {"global_efficiency_loss":_global_efficiency_fixed_n(before,original_n)-_global_efficiency_fixed_n(after,original_n),
         "largest_component_loss":float(1.0-largest/original_n),
         "algebraic_connectivity_loss":float(_lambda2(before)-_lambda2(after))}
 
