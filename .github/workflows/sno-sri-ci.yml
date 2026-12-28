@@ -44,9 +44,12 @@ jobs:
       - name: Wait for Prometheus to scrape
         run: |
           for attempt in $(seq 1 30); do
-            if curl --fail --silent 'http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22sno-sri-demo-services%22%7D' | grep -q '"value"'; then break; fi
+            up=$(curl --fail --silent 'http://127.0.0.1:9090/api/v1/query?query=sum(up%7Bjob%3D%22sno-sri-demo-services%22%7D)' || true)
+            if echo "$up" | grep -q ',"3"\]'; then break; fi
             sleep 2
           done
+          # Ensure a baseline sample exists for every target before C.2 traffic.
+          sleep 11
           curl --fail --silent 'http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22sno-sri-demo-services%22%7D'
       - name: Run Phase C.1 repeated fault/recovery experiment
         run: python testbed/phase_c1_fault_recovery.py --repetitions 10 --output artifacts/phase_c1_fault_recovery.json
@@ -55,9 +58,9 @@ jobs:
           for i in $(seq 1 30); do
             curl --fail --silent http://127.0.0.1:8080/ >/dev/null
           done
-          # Prometheus scrapes every 5 seconds. Allow a fresh sample after the
+          # Prometheus scrapes every 5 seconds. Allow fresh samples after the
           # workload so increase() sees the counter change, not a stale scrape.
-          sleep 7
+          sleep 12
       - name: Run Phase C.2 dynamic topology discovery and comparative ranking
         run: python testbed/dynamic_topology.py --window 1m --require-edges --output artifacts/phase_c2_dynamic_topology.json
       - name: Collect Prometheus-backed live telemetry
