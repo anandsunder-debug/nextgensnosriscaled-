@@ -1,4 +1,19 @@
-from testbed.dynamic_topology import discover_graph, compare_edge_rankings
+from testbed.dynamic_topology import (
+    build_promql, discover_graph, compare_edge_rankings,
+)
+
+
+def test_promql_uses_defined_counter_increase_window():
+    assert build_promql("2m") == (
+        "sum by (service, dependency) "
+        "(increase(demo_dependency_calls_total[2m]))"
+    )
+
+
+def test_promql_rejects_invalid_window():
+    import pytest
+    with pytest.raises(ValueError):
+        build_promql("")
 
 
 def test_discovers_directed_dependencies_and_weighted_projection():
@@ -46,3 +61,13 @@ def test_ignores_zero_count_and_self_dependency_counters():
     directed, projected = discover_graph(series)
     assert list(directed.edges()) == [("gateway", "catalog")]
     assert list(projected.edges()) == [("gateway", "catalog")]
+
+
+def test_ignores_non_finite_counter_increases():
+    series = [
+        {"metric": {"service": "a", "dependency": "b"}, "value": [1, "NaN"]},
+        {"metric": {"service": "b", "dependency": "c"}, "value": [1, "Infinity"]},
+    ]
+    directed, projected = discover_graph(series)
+    assert directed.number_of_edges() == 0
+    assert projected.number_of_edges() == 0

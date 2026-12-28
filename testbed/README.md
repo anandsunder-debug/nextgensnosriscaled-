@@ -14,17 +14,21 @@ docker compose -f testbed/docker-compose.yml up -d
 - Prometheus: http://127.0.0.1:9090/
 - Metrics: http://127.0.0.1:8080/metrics
 
-Wait several seconds for Prometheus to scrape, then query:
+Wait for Prometheus to scrape, then query:
+
 ```promql
 rate(demo_requests_total[1m])
-rate(demo_errors_total[1m])
+sum by (service, dependency) (increase(demo_dependency_calls_total[1m]))
 ```
 
 ## Generate real traffic
 
 ```bash
 for i in $(seq 1 20); do curl -s http://127.0.0.1:8080/ >/dev/null; done
+sleep 7
 ```
+
+The gateway increments dependency counters for every attempted call to catalog and inventory, including failed attempts. Prometheus scrapes every five seconds; allow a fresh scrape after generating traffic before querying the one-minute increase.
 
 ## Inject and recover a controlled fault
 
@@ -41,23 +45,33 @@ A separate hard-failure experiment can stop a service with `docker compose ... s
 
 ## Collect SNO–SRI snapshot
 
-The collector runs from the repository root (install the repository requirements first):
+Install repository requirements and run:
+
 ```bash
 python -m pip install -r requirements.txt
 python testbed/collect_live.py
 ```
 
-It reads live service metrics and evaluates the declared dependency graph with the existing SNO–SRI edge-ranking layer. The initial graph is deliberately small (three nodes, two directed-call relationships represented as an undirected graph for the current engine). This is an integration harness, not a validated production model.
+## Phase C.2.1 dynamic topology
+
+Run while Compose and Prometheus are active:
+
+```bash
+python testbed/dynamic_topology.py --window 1m --output artifacts/phase_c2_dynamic_topology.json
+```
+
+To enforce the experimental data-sufficiency gate:
+
+```bash
+python testbed/dynamic_topology.py --window 1m --require-edges --output artifacts/phase_c2_dynamic_topology.json
+```
+
+The collector uses `sum by (service, dependency) (increase(demo_dependency_calls_total[1m]))`, preserving directed dependencies and constructing an undirected weighted projection only for the existing structural metrics. The artifact records the exact query and window. The `--require-edges` flag exits non-zero unless a connected, rankable graph is observed.
 
 ## Safety and research limits
 
 - Bind published ports to loopback; do not expose Prometheus or the demo to the internet.
-- The fault toggles are test-only controls and must never be copied into production.
+- Fault toggles are test-only controls and must never be copied into production.
 - No production systems, cloud resources, credentials or paid APIs are used.
-- Initial topology is declared in this harness; dynamic service discovery and graph inference are future work.
-- Current SRI engine uses an undirected graph and dense small-graph mathematics. Directed, weighted and production-scale modelling remain future research.
-
-
-## Phase C.2
-
-Run `python testbed/dynamic_topology.py --output artifacts/phase_c2_dynamic_topology.json` while the Compose testbed and Prometheus are running. This reconstructs directed dependencies from observed Prometheus counters and compares descriptive edge rankings. See [Phase C.2 methodology](../docs/phase-c2.md).
+- The topology represents only instrumented calls in this small local harness.
+- Current structural ranking remains descriptive and uses an undirected projection. It is not a validated failure predictor or production model.

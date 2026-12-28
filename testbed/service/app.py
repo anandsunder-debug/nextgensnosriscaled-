@@ -6,7 +6,6 @@ Do not expose the test-control endpoint to an untrusted network.
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from urllib.request import urlopen
-from urllib.error import URLError, HTTPError
 import json, os, threading, time
 
 NAME = os.getenv("SERVICE_NAME", "gateway")
@@ -21,7 +20,10 @@ FAULT_ENABLED = False
 DEPENDENCY_CALLS = {"catalog": 0, "inventory": 0}
 DEPENDENCY_ERRORS = {"catalog": 0, "inventory": 0}
 
+
 def dependency(url, name):
+    # Count every attempted dependency call, including failed calls. This
+    # measures observed dependency pressure, not only successful responses.
     with LOCK:
         DEPENDENCY_CALLS[name] += 1
     try:
@@ -31,6 +33,7 @@ def dependency(url, name):
         with LOCK:
             DEPENDENCY_ERRORS[name] += 1
         raise
+
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, status, payload, content_type="application/json"):
@@ -75,11 +78,18 @@ class Handler(BaseHTTPRequestHandler):
                     "# HELP demo_request_duration_seconds_sum Cumulative request latency",
                     "# TYPE demo_request_duration_seconds_sum counter",
                     f'demo_request_duration_seconds_sum{{service="{NAME}"}} {total:.9f}',
+                    "# HELP demo_dependency_calls_total Total attempted calls from a service to a dependency",
+                    "# TYPE demo_dependency_calls_total counter",
+                    "# HELP demo_dependency_errors_total Total failed calls from a service to a dependency",
+                    "# TYPE demo_dependency_errors_total counter",
                 ]
                 for dep in calls:
-                    lines += [f'demo_dependency_calls_total{{service="{NAME}",dependency="{dep}"}} {calls[dep]}',
-                              f'demo_dependency_errors_total{{service="{NAME}",dependency="{dep}"}} {dep_errors[dep]}']
-                return self.respond(200, ("\n".join(lines) + "\n").encode(), "text/plain; version=0.0.4")
+                    lines += [
+                        f'demo_dependency_calls_total{{service="{NAME}",dependency="{dep}"}} {calls[dep]}',
+                        f'demo_dependency_errors_total{{service="{NAME}",dependency="{dep}"}} {dep_errors[dep]}',
+                    ]
+                return self.respond(200, ("\n".join(lines) + "\n").encode(),
+                                   "text/plain; version=0.0.4")
             elif path == "/__test__/fault/on":
                 if NAME not in ("catalog", "inventory"):
                     status, result = 400, {"error": "fault toggle only enabled on leaf services"}
@@ -94,7 +104,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             status, result = 503, {"service": NAME, "error": str(exc)}
         elapsed = time.perf_counter() - started
-        if path != "/metrics" and path != "/health":
+        if path not in ("/metrics", "/health"):
             with LOCK:
                 REQUESTS += 1
                 TOTAL_LATENCY += elapsed
@@ -104,6 +114,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *_):
         pass
+
 
 if __name__ == "__main__":
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
