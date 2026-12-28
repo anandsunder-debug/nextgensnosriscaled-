@@ -35,3 +35,14 @@ def test_disconnected_observed_projection_is_not_silently_ranked():
     ]
     _, projected = discover_graph(series)
     assert compare_edge_rankings(projected)["status"] == "projection_not_connected"
+
+
+def test_ignores_zero_count_and_self_dependency_counters():
+    series = [
+        {"metric": {"service": "gateway", "dependency": "catalog"}, "value": [1, "5"]},
+        {"metric": {"service": "inventory", "dependency": "catalog"}, "value": [1, "0"]},
+        {"metric": {"service": "inventory", "dependency": "inventory"}, "value": [1, "0"]},
+    ]
+    directed, projected = discover_graph(series)
+    assert list(directed.edges()) == [("gateway", "catalog")]
+    assert list(projected.edges()) == [("gateway", "catalog")]
