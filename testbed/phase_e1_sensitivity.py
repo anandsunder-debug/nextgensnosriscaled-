@@ -80,7 +80,8 @@ def run_sensitivity(trials_per_family=100,seed=20261231,bootstrap_iterations=200
           for trial in range(trials_per_family):
             trial_seed=seed+fi*100000+trial
             g=make_graph(family,trial_seed,16+(trial%3)*2)
-            result=_condition_trial(g,trial_seed+ui*10000+ri*1000,u,r)
+            # Reuse the same per-node jitter realization for this graph in every condition.
+            result=_condition_trial(g,trial_seed,u,r)
             records.append({"family":family,"split":split,"trial":trial,
                 "graph_seed":trial_seed,**result})
         summaries={}
@@ -88,6 +89,12 @@ def run_sensitivity(trials_per_family=100,seed=20261231,bootstrap_iterations=200
           summaries[field]={
             "all_families":_bootstrap([x[field] for x in records],seed+ui*100+ri*10,bootstrap_iterations),
             "held_out_families":_bootstrap([x[field] for x in records if x["split"]=="held_out"],seed+ui*100+ri*10+1,bootstrap_iterations)}
+        summaries["by_family"]={
+          family_name:{
+            field:_bootstrap([x[field] for x in records if x["family"]==family_name],
+              seed+ui*100+ri*10+idx+20,bootstrap_iterations)
+            for idx,field in enumerate(("mean_cascade_fraction_all_single_node_initiators","no_cascade_fraction","full_cascade_fraction"))
+          } for family_name in (TRAIN+HELD)}
         summaries["risk_rank_correlation"]={
           m:{"all_families":_bootstrap([x["risk_rank_correlation"][m] for x in records],seed+ui*100+ri*10+i,bootstrap_iterations),
              "held_out_families":_bootstrap([x["risk_rank_correlation"][m] for x in records if x["split"]=="held_out"],seed+ui*100+ri*10+i+1,bootstrap_iterations)}
@@ -95,14 +102,34 @@ def run_sensitivity(trials_per_family=100,seed=20261231,bootstrap_iterations=200
         conditions.append({"utilization_target":u,"utilization_jitter":0.02,
           "redistribution_fraction":r,"shed_fraction":1-r,"graph_instances":len(records),
           "summaries":summaries,"raw_trials":records})
-    return {"experiment":"phase-e1-utilization-redistribution-sensitivity",
+    # Paired contrasts against the 50% utilization / 25% redistribution reference.
+    # Graph identity (family, trial, graph_seed) is identical in every condition.
+    reference=conditions[0]
+    paired_contrasts=[]
+    for condition_index,condition in enumerate(conditions):
+        ref_by={(x["family"],x["trial"]):x for x in reference["raw_trials"]}
+        current_by={(x["family"],x["trial"]):x for x in condition["raw_trials"]}
+        differences=[current_by[k]["mean_cascade_fraction_all_single_node_initiators"]-
+                     ref_by[k]["mean_cascade_fraction_all_single_node_initiators"] for k in ref_by]
+        held_differences=[current_by[k]["mean_cascade_fraction_all_single_node_initiators"]-
+                          ref_by[k]["mean_cascade_fraction_all_single_node_initiators"]
+                          for k in ref_by if current_by[k]["split"]=="held_out"]
+        paired_contrasts.append({
+          "utilization_target":condition["utilization_target"],
+          "redistribution_fraction":condition["redistribution_fraction"],
+          "reference":{"utilization_target":0.50,"redistribution_fraction":0.25},
+          "all_families_delta":_bootstrap(differences,seed+90000+condition_index,bootstrap_iterations),
+          "held_out_delta":_bootstrap(held_differences,seed+91000+condition_index,bootstrap_iterations)})
+    return {"experiment":"phase-e1-1-corrected-paired-sensitivity",
       "seed":seed,"trials_per_family":trials_per_family,
       "graph_families":list(TRAIN+HELD),"development_families":list(TRAIN),
       "held_out_families":list(HELD),"bootstrap_iterations":bootstrap_iterations,
       "design":{"utilization_targets":list(UTILIZATION_LEVELS),
         "redistribution_fractions":list(REDISTRIBUTION_FRACTIONS),
         "condition_count":len(conditions),
-        "paired_design":"Same graph seeds and generated topologies across all 16 conditions.",
+        "paired_design":"Same graph seeds, generated topologies, and per-node demand-jitter realization across all 16 conditions; utilization level is applied to the shared jitter.",
+        "paired_contrasts":"Each condition is compared with 50% utilization / 25% redistribution using graph-matched differences and graph-cluster bootstrap confidence intervals.",
+        "family_reporting":"Primary and cascade-state endpoints are summarized separately for each of the seven graph families.",
         "primary_endpoint":"mean fraction of failed nodes averaged over every possible single-node initiating failure in each graph.",
         "secondary_endpoints":["no-cascade fraction","full-cascade fraction","Spearman correlation of frozen node scores with cascade impact"],
         "load_transfer":"At each synchronous round, fraction r of a failed node's accumulated load is redistributed among its active neighbours in proportion to their capacity. Fraction 1-r is shed and is not redistributed.",
@@ -110,9 +137,11 @@ def run_sensitivity(trials_per_family=100,seed=20261231,bootstrap_iterations=200
         "ranking_freeze":"Node scores are computed from the intact graph before any cascade simulation.",
         "uncertainty":"Percentile bootstrap over graph instances, preserving all node initiators within each graph as a cluster."},
       "conditions":conditions,
+      "paired_contrasts_vs_reference":paired_contrasts,
       "limitations":["Synthetic undirected unweighted graphs only","No queueing delay, retries, time-varying arrivals, service-time distributions or traffic classes",
         "Load shedding is a simplified abstraction, not a concrete failover policy","Capacity rule is uncalibrated and not inferred from production traces",
-        "Correlation within a graph is not a causal or operational predictor"]}
+        "Correlation within a graph is not a causal or operational predictor",
+        "Paired jitter controls random demand realization but does not make the simplified cascade model production-calibrated"]}
 
 def main():
     p=argparse.ArgumentParser()

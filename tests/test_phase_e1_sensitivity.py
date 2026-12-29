@@ -1,4 +1,4 @@
-from testbed.phase_e1_sensitivity import cascade, run_sensitivity
+from testbed.phase_e1_sensitivity import cascade, run_sensitivity, _profile
 
 def test_redistribution_fraction_bounds_and_monotonic_load_transfer():
     import networkx as nx
@@ -21,3 +21,24 @@ def test_sensitivity_is_paired_reproducible_and_complete():
         assert est["n"]==14
         for metric in c["summaries"]["risk_rank_correlation"].values():
             assert -1<=metric["all_families"]["estimate"]<=1
+
+
+def test_demand_jitter_is_paired_across_utilization_levels():
+    import networkx as nx
+    g=nx.path_graph(5)
+    cap50,d50=_profile(g,12345,0.50)
+    cap82,d82=_profile(g,12345,0.82)
+    assert cap50==cap82
+    normalized50={v:d50[v]/cap50[v]-0.50 for v in g.nodes()}
+    normalized82={v:d82[v]/cap82[v]-0.82 for v in g.nodes()}
+    assert all(abs(normalized50[v]-normalized82[v])<1e-12 for v in g.nodes())
+
+def test_paired_contrasts_and_per_family_summaries_present():
+    result=run_sensitivity(2,2468,100)
+    assert len(result["paired_contrasts_vs_reference"])==16
+    for condition in result["conditions"]:
+        assert len(condition["summaries"]["by_family"])==7
+        assert condition["summaries"]["by_family"]
+    for contrast in result["paired_contrasts_vs_reference"]:
+        assert contrast["all_families_delta"]["n"]==14
+        assert contrast["held_out_delta"]["n"]==6
