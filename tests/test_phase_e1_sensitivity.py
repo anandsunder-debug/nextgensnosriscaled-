@@ -31,7 +31,7 @@ def test_demand_jitter_is_paired_across_utilization_levels():
     assert cap50==cap82
     normalized50={v:d50[v]/cap50[v]-0.50 for v in g.nodes()}
     normalized82={v:d82[v]/cap82[v]-0.82 for v in g.nodes()}
-    assert normalized50==normalized82
+    assert all(abs(normalized50[v]-normalized82[v])<1e-12 for v in g.nodes())
 
 def test_paired_contrasts_and_per_family_summaries_present():
     result=run_sensitivity(2,2468,100)
