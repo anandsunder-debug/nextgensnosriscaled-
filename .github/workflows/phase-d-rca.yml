@@ -1,9 +1,9 @@
 name: Phase D and dynamic resilience validation
 on:
   push:
-    branches: [phase-d-metric-root-cause-analysis, phase-d1-blind-rca-and-sri-validation, phase-d1-1-impact-ci-tie-aware, phase-d1-2-incremental-value, phase-d2-e-f-experimental-programme, phase-e1-cascade-sensitivity]
+    branches: [phase-d-metric-root-cause-analysis, phase-d1-blind-rca-and-sri-validation, phase-d1-1-impact-ci-tie-aware, phase-d1-2-incremental-value, phase-d2-e-f-experimental-programme, phase-e1-cascade-sensitivity, phase-e1-1-corrected-paired-sensitivity]
   pull_request:
-    branches: [phase-c2-1-telemetry-window-validation, phase-d2-e-f-experimental-programme]
+    branches: [phase-c2-1-telemetry-window-validation, phase-d2-e-f-experimental-programme, phase-e1-cascade-sensitivity]
   workflow_dispatch:
 jobs:
   phase-d-unit-validation:
