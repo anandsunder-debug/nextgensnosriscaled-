@@ -1,0 +1,33 @@
+name: SNO-SRI Phase E.2 queueing-aware validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phase-e2-queueing-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run complete test suite
+        run: python -m pytest
+      - name: Run Phase E.2 queueing-aware experiment
+        run: |
+          mkdir -p artifacts
+          python -m testbed.phase_e2_queueing_cascade --trials-per-family 12 --seed 20270102 --bootstrap-iterations 1000 --steps 60 --output artifacts/phase_e2_queueing_cascade.json
+      - name: Upload Phase E.2 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sno-sri-phase-e2-queueing-results
+          path: artifacts/phase_e2_queueing_cascade.json
+          if-no-files-found: error
