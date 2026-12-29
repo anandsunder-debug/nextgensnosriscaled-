@@ -1,0 +1,33 @@
+name: SNO-SRI Phase E.2.1 SRI-inclusive structural ranking
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phase-e2-1-sri-structural-ranking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run complete test suite
+        run: python -m pytest
+      - name: Run E.2.1 SRI-inclusive benchmark with common random numbers
+        run: |
+          mkdir -p artifacts
+          python -m testbed.phase_e2_1_sri_structural_ranking --trials-per-family 24 --seed 20270102 --bootstrap-iterations 2000 --steps 60 --output artifacts/phase_e2_1_sri_structural_ranking.json
+      - name: Upload E.2.1 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sno-sri-phase-e2-1-sri-ranking-results
+          path: artifacts/phase_e2_1_sri_structural_ranking.json
+          if-no-files-found: error
